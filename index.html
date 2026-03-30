@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>muiiswim GEO 關鍵字拓展報告 — awoo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans TC', sans-serif; background: #FDFDFD; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState } = React;
+
+
+
+const C = {
+  red: "#FF3B3B", yellow: "#FFD93D", blue: "#4D96FF", pink: "#FF6B9D",
+  black: "#1A1A2E", white: "#FFFFFF", cyan: "#00E5FF",
+  orange: "#FF8C42", green: "#00E676", purple: "#B388FF", grey: "#E0E0E0",
+};
+
+const DNA = {
+  materials: { "羅紋": 220, "絲光": 136, "絨布": 119, "丹寧": 12, "泡泡紗": 8 },
+  styles: { "丁字": 293, "印花": 284, "三角": 259, "連身": 174, "挖臀": 155, "馬甲": 100, "高腰": 85, "包臀": 78, "滾邊": 61, "撞色": 41, "素色": 32, "防曬": 28 },
+  body: { "美胸": 374, "集中": 367, "包覆": 355, "托高": 264, "美背": 174, "修身": 129, "薄墊": 110, "顯瘦": 66 },
+  price: { min: 150, median: 1680, max: 4680 },
+  blogs: 12, products: 946, categories: 102, faq: 5,
+};
+
+// 信任徽章：參考產業
+const TRUST = { total: 603, industries: [["醫療健康", 48], ["科技軟體", 35], ["時尚服飾", 17], ["居家生活", 16], ["金融", 12], ["旅遊住宿", 7], ["食品餐飲", 5], ["教育語言", 5], ["美妝保養", 4], ["汽車交通", 4], ["生活服務", 3], ["法律", 3], ["宗教文化", 2], ["電商零售", 2], ["房地產", 2]] };
+
+const REVIEWED_POOL = ["ai市調","b2b","bra top","cloud-dry","coolplus","esg","esg驗證","fede boutique","fede 歐洲精品服飾","gaba","google\n收錄數","ifit塑身褲","ikea 床墊尺寸","ikea雙人床尺寸","iphone周邊","iso 國際標準","iso 驗證","jorts","king size  床架","king size 床墊尺寸","king size床尺寸","king size雙人床尺寸","k欄綠底標示 為原合約有操作的字","line bank 信貸","pfas","ph5.5","polo 衫","polo衫女","polo衫穿搭","queen  size","queen size 尺寸","queen size 床","queen size 床尺寸","rem 睡眠","rem是什麼","rem睡眠","roa","roe 是什麼","roe是什麼","t shirt","to  b","t恤","wireless usb receiver","wispr digital otoscope","wohler  borescope","working distance","wpc  300","wpcdigital","yawcam download","yaycam for iphone","yqsavior tablet 7 inch","ویپ  60","一年期意外險推薦","三星","三星 手機","三星平板","三星平板推薦","三星手機","三星手機價目表","三星手機推薦","三星手機最新款","三星手機空機價","三星折疊手機","三星折疊手機災 情","三星折疊手機災情","三星耳機","三槍","中租貸款","主打","乳油木護手霜","乳膠床墊","二手 iphone","二手 名牌錶","二手iphone","二手公仔","二手包","二手精品","休閒鞋","使用情境","保暖中層","保養","信貸","信貸利率","信貸試算","倉儲起火","停牌","充電樁","光萃肌活露","內衣汗味洗不掉","全系列","其他","其他水果","冷凍食品","出金","助眠","勞保 勞退 差別","勞工紓困貸款","勞工貸款","勞退 勞保 差異","包包","化學品測試","匯率查詢","區塊鏈","升降機","半導體","原字組","台灣交易所","吊帶褲","吸乳器","周遊券","咖啡機租賃","品牌","品項","哈利波特","哺乳枕","商業空間設計","商用/貨梯","回收","土 地銀行紓困貸款","地區","外套","外幣定期定額","大字 / 季節","大氣電漿","大阪自由行","大阪萬博","天然洗衣精","天然肥皂","天絲","天絲床包","失能險","女內著","女裝","女鞋","威敏暢","威而潤","威舒暢","威舒益","威護伸","威護節","嬰兒洗衣精","孕婦營養品","學英文","定期意外險","宜而爽","客戶指 定","客製化筆記本","室內設計","家具回收","家居 休閒服","家居飾品","家用","寢具","寢飾","寬褲穿 搭","專注力","尿素護足","工作鞋","工商日 誌","工商日誌印刷","常溫調理包","帽t","床包","床墊","床墊尺寸","床墊清潔","床套/枕套","床架","店面設計","廚房","廣島景點","強化液","彈簧床墊","待產包","後背包","後背包推薦","快速交易","性感睡衣","情緒教育","情趣用品","意 外險","意外醫 療","意外險","意外險推薦","意外險理賠範圍","房 間","手工古皂","手機貸款","手洗精洗衣精差別","手術險","打工度假","托腹帶","投資","拆除","拆除公司","拖 鞋","按摩棒","捲包床","換 日幣","換外幣","換美金","收納技巧","改修","故事","故事機","救護車捐贈","教學文","教育機","料理包","斜背包","新增","新審28字","新拓字","旅宿/航空/贈禮","日 本環球影城","日幣匯率","日系穿搭","明礬止汗","暫停 交易","暫停交易","月平均搜尋 量","杏 仁緊膚凝霜","杏仁沐浴油","杏仁美膚油","材質","材質字","束腹帶","枕頭","果乾","果凍矽膠隆乳","果凍隆乳","桂 格麥片","梅田空中庭園","棒球帽","橙花蘭花淡香水","機能外套","機能飲","機車貸款","權值股 是什麼","歐洲服飾","歐洲精品服飾","殺菌洗衣精","毛巾架","水蜜桃","永續","沖繩怎麼玩","洗澡完皮膚癢","洗衣精","洗面皂","浴櫃","浴鏡","消防車 捐贈","液體皂","涼墊","涼鞋","清運","清運公司","減碳","測試驗證","滅菌","滴雞精","潤滑液","澳洲","濕疹肥皂","瀨戶 內海","無人機","無線充電","照射","熱失控","營養標示檢驗","牙齒險","牛仔外套","牛仔褲","獨 立筒床墊","獨立筒 彈 簧床","獨立筒床墊壽命","玄關/客廳","瓶罐","男內著","男大生穿搭","男生穿搭","男裝","男鞋","病友會","癌症險","登 山外套","登山鞋","百萬 (外) 大客戶","皮鞋","盤整","盤整 意思","目標字","目標關鍵字","直島美術館","真空電漿","眼睛險","短褲","禮盒 / 送禮","租咖 啡機","穀胱甘肽","穿搭","章節","筆記本印刷","筆記本尺寸","筆記本廠商","筆記本製作","筆記本設計","精品品牌","紅字為「競業&安達目 前皆有被aio引用的字」","紐奧","紐西蘭","紓困貸款","純水","終身意外險","綠字為「競業有被引用，但安達尚未被引用」","維護","網站名 稱","網站名稱","網站現況","美金匯率查詢","美麗海水族館","義大 利服飾品牌","義大利女裝","義大利服飾","義式時尚","羽絨外套","羽絨外套怎麼洗","羽絨背心","股票暫停交 易原因","肩背包","背心","舒敏凍齡霜","花灑/蓮蓬 頭","茶包","草本豐蘊","葉黃素","葡萄","蒙特梭利","藍牙耳機","虛擬貨幣","蜂巢式獨立筒","蜜蘋果","蠟菊賦活極萃霜","行動行李箱","行動電源","衣服污漬洗不掉","褲子","襯衫","親子互動","角色扮演","訂製","語言學校","語言發展","調理 包","調理包","證券","證券 app","證券 開戶","證券商","證券手續費計算","證券線上開戶","證券開戶年齡","證券開戶要帶什麼","護晶明","豪宅設計","財務報表四大表","財報怎麼看","買 幣","貸款","貸款試算","貼 身衣物手洗精","資訊安全","跳蛋","身體莫名發癢怎麼辦","輕奢風","輻照","辦公室","辦公室/書房","辦公室裝潢","農藥殘留檢驗","追加字","通天閣 溜滑梯","遊 學","道頓堀水上觀光船","配件","醫病關係","醫療公關","醫療險","金絲棉","鋰電池","鋰電池起火","鐵架/層架","長照險","長裙","長褲","開外幣帳戶好處","關西周遊券","關西自由行","防曬外套","防水鞋","防風外套","阿倍野展望台","阿勒坡","阿勒坡古皂功效","除臭 洗衣精","隆乳可以維持多久","隆乳後遺症","隆乳材質","隆乳材質比較","隆乳種類","雙層獨立筒","雪花霜","電動沙發","電動車","電梯","電池","電漿","露營","青年創業貸款","青年貸款","靴款","韓國被","頂級衛浴織品","額外收入","風格","食品檢驗","飯店設計","養氣人蔘","養髮精華","餐廳設計","馬桶/便斗","驗屋","骨折險","高雄隆乳","黑皂液","龍頭"];
+
+function isReviewed(kw) {
+  const k = kw.toLowerCase();
+  for (const p of REVIEWED_POOL) { if (k.includes(p) || p.includes(k)) return true; }
+  return false;
+}
+
+const FCOLOR = { "極高": "#00C853", "高": "#00E676", "中": "#FFD93D", "低": "#FF8C42" };
+const FICON = { "極高": "🟢", "高": "🟢", "中": "🟡", "低": "🔴" };
+
+const DATA = {
+  brand: "muiiswim", url: "https://www.muiiseaside.com", scan_date: "2026-03-28", pages: 1227,
+  brand_summary: "台灣設計泳裝品牌，主打羅紋（220件）、絲光（136件）、絨布（119件）等特色材質，以三角/馬甲/連身為主要版型，強調美胸集中、包覆顯瘦。價格帶 NT$150–4,680，中位數 NT$1,680。",
+  content_analysis: "商品頁佔 77%（946頁）Schema 完整，但教育型內容幾乎為零：部落格僅 12 篇且偏品牌故事、FAQ 僅 5 頁、無材質科普、無身型指南深度內容。圖片 alt 覆蓋率僅 37%（44,393 張缺失）。",
+  topics: [
+    { t: "商品頁", pct: 77 }, { t: "分類頁", pct: 8 }, { t: "活動促銷", pct: 7 },
+    { t: "品牌政策", pct: 4 }, { t: "部落格", pct: 2 }, { t: "品牌頁", pct: 1 }, { t: "FAQ", pct: 1 },
+  ],
+  strengths: "Product Schema 946頁、AI 爬蟲全開放、OG 94%、50+ 種材質×版型×花色組合",
+  gaps: "教育內容為零、alt 63% 缺失、無 llms.txt、FAQ 僅 5 頁、部落格 12 篇偏故事型",
+
+  geo_themes: [
+    // ═══ 主題 1 ═══
+    { theme: "比基尼款式選購", rationale: "核心品類大字。站內 946 件商品涵蓋所有款式，但零篇選購指南。AI 回答「比基尼推薦」時無法引用純商品頁。", priority: "高", coverage: "待加強",
+      extensions: [
+        { keyword: "比基尼", intent: "資訊型", ai_prompt: "比基尼有哪些款式？", priority: "高", feasibility: "高", feasibility_reason: "946 件商品涵蓋所有款式", content_action: "建立「比基尼款式完全指南」，整合 UPV/UPii/Ulva 系列差異" },
+        { keyword: "比基尼推薦", intent: "比較型", ai_prompt: "台灣有哪些好看的比基尼品牌？", priority: "高", feasibility: "中", feasibility_reason: "需「推薦型」內容，目前只有商品頁", content_action: "建立「人氣比基尼推薦」專題，含情境分類" },
+        { keyword: "比基尼怎麼選", intent: "問答型", ai_prompt: "第一次買比基尼要怎麼挑？", priority: "高", feasibility: "高", feasibility_reason: "版型指南頁已是站內第 2 高連結數", content_action: "在版型指南新增「新手選購流程」" },
+        { keyword: "泳裝", intent: "資訊型", ai_prompt: "泳裝和泳衣有什麼不同？", priority: "高", feasibility: "高", feasibility_reason: "品牌本身即泳裝專賣", content_action: "建立「泳裝 vs 泳衣差異」FAQ" },
+        { keyword: "泳裝品牌推薦", intent: "比較型", ai_prompt: "台灣設計泳裝品牌有哪些？", priority: "高", feasibility: "中", feasibility_reason: "需品牌定位型內容", content_action: "品牌故事頁強化「台灣設計×MIT 手作」敘事" },
+        { keyword: "泳衣推薦", intent: "比較型", ai_prompt: "好看的泳衣品牌推薦？", priority: "高", feasibility: "中", feasibility_reason: "同上", content_action: "可與「泳裝品牌推薦」整合操作" },
+        { keyword: "平價比基尼", intent: "交易型", ai_prompt: "有沒有好看又平價的比基尼？", priority: "中", feasibility: "高", feasibility_reason: "價格帶 NT$150 起，中位數 NT$1,680", content_action: "建立「千元有找泳裝精選」專題頁" },
+        { keyword: "設計師泳裝", intent: "資訊型", ai_prompt: "設計師品牌泳裝跟一般有什麼不同？", priority: "中", feasibility: "中", feasibility_reason: "品牌定位可支撐", content_action: "在品牌頁強調設計理念與 MIT 手作工藝" },
+      ],
+    },
+    // ═══ 主題 2 ═══
+    { theme: "泳裝材質科普", rationale: "羅紋(220)＋絲光(136)＋絨布(119)共 475 件，佔商品 50%。品牌最大差異化，但網站零篇材質科普。市場上幾乎沒有品牌做這塊——GEO 黃金缺口。", priority: "高", coverage: "待加強",
+      extensions: [
+        { keyword: "羅紋泳裝", intent: "資訊型", ai_prompt: "羅紋材質的泳裝有什麼特色？", priority: "高", feasibility: "極高", feasibility_reason: "站內 220 件羅紋商品", content_action: "建立「羅紋泳裝完全指南」——觸感/彈性/場景/保養" },
+        { keyword: "絲光泳衣", intent: "資訊型", ai_prompt: "絲光泳衣是什麼材質？", priority: "高", feasibility: "極高", feasibility_reason: "站內 136 件絲光商品", content_action: "建立「絲光泳衣科普」——光澤感/膚觸/適合膚色" },
+        { keyword: "絨布泳裝", intent: "資訊型", ai_prompt: "絨布泳裝好穿嗎？會不會很難乾？", priority: "高", feasibility: "極高", feasibility_reason: "站內 119 件，市場無競品內容", content_action: "建立「絨布泳裝 Q&A」" },
+        { keyword: "泳衣材質", intent: "資訊型", ai_prompt: "泳衣常見材質有哪些？", priority: "高", feasibility: "極高", feasibility_reason: "品牌同時擁有 5 種材質線", content_action: "建立「五大材質比較表」" },
+        { keyword: "泳裝布料", intent: "資訊型", ai_prompt: "好的泳裝布料要怎麼看？", priority: "中", feasibility: "高", feasibility_reason: "商品描述已有布料文字可整合", content_action: "在材質比較表加入「布料品質判斷指南」" },
+        { keyword: "泡泡紗泳裝", intent: "資訊型", ai_prompt: "泡泡紗泳裝是什麼？穿起來什麼感覺？", priority: "中", feasibility: "中", feasibility_reason: "站內 8 件，量不大但有專屬系列", content_action: "在材質比較表中介紹泡泡紗特色" },
+        { keyword: "泳衣不褪色", intent: "問答型", ai_prompt: "怎麼挑不容易褪色的泳衣？", priority: "中", feasibility: "中", feasibility_reason: "需新增保養類內容", content_action: "FAQ 新增「褪色預防」問答" },
+        { keyword: "泳裝 MIT", intent: "資訊型", ai_prompt: "台灣製的泳裝品質好嗎？", priority: "中", feasibility: "高", feasibility_reason: "品牌主打 MIT 職人手作", content_action: "品牌頁加入 MIT 製程介紹" },
+      ],
+    },
+    // ═══ 主題 3 ═══
+    { theme: "身材與版型配對", rationale: "版型指南頁是站內第 2 高內連（2,461 條），消費者需求極高。美胸(374)/集中(367)/包覆(355)是最強功能訴求。", priority: "高", coverage: "適中",
+      extensions: [
+        { keyword: "小胸比基尼", intent: "交易型", ai_prompt: "小胸的人穿什麼比基尼好看？", priority: "高", feasibility: "高", feasibility_reason: "集中托高系列 367 件", content_action: "建立「小胸女孩泳裝指南」" },
+        { keyword: "大胸泳衣", intent: "交易型", ai_prompt: "胸部較大穿什麼泳衣有支撐？", priority: "高", feasibility: "高", feasibility_reason: "Bra Top 系列提供支撐", content_action: "建立「大胸女孩泳裝指南」" },
+        { keyword: "顯瘦泳衣", intent: "比較型", ai_prompt: "有沒有顯瘦的泳衣推薦？", priority: "高", feasibility: "高", feasibility_reason: "顯瘦 66 件 + 修身 129 件 + 高腰 85 件", content_action: "建立「顯瘦泳裝穿搭術」" },
+        { keyword: "泳衣身材", intent: "問答型", ai_prompt: "不同身材適合什麼泳衣？", priority: "高", feasibility: "高", feasibility_reason: "功能分類完整可建矩陣", content_action: "建立「身型×版型推薦矩陣」" },
+        { keyword: "泳衣尺寸怎麼選", intent: "問答型", ai_prompt: "泳衣尺寸要怎麼量？", priority: "中", feasibility: "極高", feasibility_reason: "版型指南頁已有基礎", content_action: "加入量身教學圖示 + 各版型實穿對照" },
+        { keyword: "梨形身材泳裝", intent: "問答型", ai_prompt: "梨形身材適合什麼泳裝？", priority: "中", feasibility: "中", feasibility_reason: "需新增身型專題", content_action: "推薦三角上身＋高腰下身組合" },
+        { keyword: "肉肉女孩泳衣", intent: "比較型", ai_prompt: "微胖女生穿什麼泳衣好看？", priority: "中", feasibility: "中", feasibility_reason: "包覆(355)/修身(129)商品充足", content_action: "建立「自信穿泳裝」專題" },
+        { keyword: "泳衣集中托高", intent: "交易型", ai_prompt: "哪種泳衣最集中托高？", priority: "中", feasibility: "極高", feasibility_reason: "集中 367 件 + 托高 264 件", content_action: "在美胸豐鎖分類頁加入功能比較" },
+        { keyword: "小腹泳衣", intent: "問答型", ai_prompt: "有小腹穿什麼泳衣可以遮？", priority: "中", feasibility: "高", feasibility_reason: "高腰 85 件 + 連身 174 件", content_action: "在身型矩陣加入「遮小腹方案」" },
+      ],
+    },
+    // ═══ 主題 4 ═══
+    { theme: "丁字褲與挖臀泳褲", rationale: "丁字(293件)是站內最大品類、挖臀(155件)第二大，但完全沒有選購教育內容。消費者常搜尋「丁字比基尼會不會不舒服」等問題。", priority: "高", coverage: "待加強",
+      extensions: [
+        { keyword: "丁字比基尼", intent: "資訊型", ai_prompt: "丁字比基尼穿起來舒服嗎？", priority: "高", feasibility: "極高", feasibility_reason: "站內 293 件丁字商品，最大品類", content_action: "建立「丁字泳褲選購指南」——Ele/SUNNY/VEW/VVE 四系列差異" },
+        { keyword: "丁字泳褲", intent: "交易型", ai_prompt: "丁字泳褲有哪些版型？", priority: "高", feasibility: "極高", feasibility_reason: "4 個子系列完整分類", content_action: "擴充丁字分類頁描述" },
+        { keyword: "挖臀比基尼", intent: "交易型", ai_prompt: "挖臀比基尼跟丁字有什麼不同？", priority: "高", feasibility: "極高", feasibility_reason: "挖臀 155 件 + 4 個子系列", content_action: "建立「丁字 vs 挖臀 vs 包臀差異比較」" },
+        { keyword: "比基尼泳褲", intent: "資訊型", ai_prompt: "比基尼泳褲有幾種版型？", priority: "高", feasibility: "極高", feasibility_reason: "下身品類最完整的品牌之一", content_action: "建立「泳褲版型圖鑑」——10+ 系列完整介紹" },
+        { keyword: "高衩泳褲", intent: "交易型", ai_prompt: "高衩泳褲適合什麼身材？", priority: "中", feasibility: "高", feasibility_reason: "海鷗拋臀/高衩丁字系列", content_action: "在挖臀分類頁加入身材建議" },
+        { keyword: "包臀泳褲", intent: "交易型", ai_prompt: "包臀泳褲跟一般泳褲差在哪？", priority: "中", feasibility: "高", feasibility_reason: "包臀 78 件 + M1t 綁帶系列", content_action: "在包臀分類頁強化安心感訴求" },
+        { keyword: "雙面泳褲", intent: "交易型", ai_prompt: "雙面穿的泳褲真的實用嗎？", priority: "中", feasibility: "高", feasibility_reason: "VVE 雙面丁丁系列", content_action: "在 VVE 系列頁加入穿搭變化示範" },
+      ],
+    },
+    // ═══ 主題 5 ═══
+    { theme: "連身泳衣深度", rationale: "連身泳衣 174 件，分 4 大類（運動/丁字/挖臀/包臀）。分類頁已存在但描述薄弱，擴充即可發揮。", priority: "高", coverage: "適中",
+      extensions: [
+        { keyword: "連身泳衣", intent: "資訊型", ai_prompt: "連身泳衣有哪些款式？", priority: "高", feasibility: "高", feasibility_reason: "174 件 + 4 大子分類", content_action: "擴充連身分類頁——運動/丁字/挖臀/包臀差異說明" },
+        { keyword: "連身泳衣推薦", intent: "比較型", ai_prompt: "連身泳衣哪個牌子好看？", priority: "高", feasibility: "高", feasibility_reason: "已有分類架構", content_action: "建立「連身泳衣推薦 Top 10」專題" },
+        { keyword: "連身泳衣顯瘦", intent: "比較型", ai_prompt: "連身泳衣真的比較顯瘦嗎？", priority: "高", feasibility: "高", feasibility_reason: "修身 129 件", content_action: "在連身分類加入顯瘦穿搭建議" },
+        { keyword: "運動連身泳衣", intent: "交易型", ai_prompt: "游泳訓練適合什麼連身泳衣？", priority: "中", feasibility: "高", feasibility_reason: "SPX_MM + ARE 系列", content_action: "擴充運動連身分類頁" },
+        { keyword: "連身比基尼", intent: "資訊型", ai_prompt: "連身比基尼跟一般連身泳衣差在哪？", priority: "中", feasibility: "高", feasibility_reason: "BUNA/LUNA/JUNA 等系列", content_action: "FAQ 新增連身款式差異說明" },
+        { keyword: "one piece 泳衣", intent: "交易型", ai_prompt: "one piece 泳衣推薦？", priority: "中", feasibility: "高", feasibility_reason: "英文搜尋也有量", content_action: "在連身分類頁 title 加入英文關鍵字" },
+      ],
+    },
+    // ═══ 主題 6 ═══
+    { theme: "海邊穿搭與旅遊", rationale: "品牌 DNA 是海洋生活風格。有罩衫(CELA)/泳裙(Aura)/防曬系列，但零篇穿搭教學。", priority: "中", coverage: "待加強",
+      extensions: [
+        { keyword: "海邊穿搭", intent: "資訊型", ai_prompt: "去海邊怎麼穿搭？", priority: "高", feasibility: "中", feasibility_reason: "有配件線但缺穿搭內容", content_action: "建立「海邊穿搭公式」" },
+        { keyword: "比基尼穿搭", intent: "資訊型", ai_prompt: "比基尼外面搭什麼？", priority: "高", feasibility: "中", feasibility_reason: "Aura 泳裙/CELA 罩衫存在", content_action: "建立「比基尼外搭指南」" },
+        { keyword: "泳裝外搭", intent: "交易型", ai_prompt: "好看的泳裝外搭推薦？", priority: "中", feasibility: "中", feasibility_reason: "防曬系列 28 件 + 泳裙", content_action: "配件分類頁加入場景穿搭圖文" },
+        { keyword: "海邊必備", intent: "資訊型", ai_prompt: "去海邊玩要帶什麼？", priority: "中", feasibility: "低", feasibility_reason: "需全新內容", content_action: "部落格「海邊行前清單」，帶入泳裝配件推薦" },
+        { keyword: "墾丁穿搭", intent: "資訊型", ai_prompt: "去墾丁穿什麼好看？", priority: "中", feasibility: "低", feasibility_reason: "需地點型新內容", content_action: "部落格「台灣海邊目的地系列」" },
+        { keyword: "海島旅遊穿搭", intent: "資訊型", ai_prompt: "海島玩要準備幾套泳裝？", priority: "中", feasibility: "低", feasibility_reason: "需新內容", content_action: "部落格「海島旅遊泳裝打包術」" },
+        { keyword: "泳裙搭配", intent: "交易型", ai_prompt: "泳裙怎麼搭配好看？", priority: "中", feasibility: "高", feasibility_reason: "Aura 抽皺泳裙系列", content_action: "Aura 系列頁加入搭配示範" },
+      ],
+    },
+    // ═══ 主題 7 ═══
+    { theme: "泳衣保養與清洗", rationale: "零成本高引用率。目前 FAQ 僅 5 頁，無任何保養內容。可結合材質差異寫出獨家保養指南。", priority: "中", coverage: "待加強",
+      extensions: [
+        { keyword: "泳衣清洗", intent: "問答型", ai_prompt: "泳衣要怎麼洗？", priority: "高", feasibility: "中", feasibility_reason: "需新增內容但不需商品對應", content_action: "FAQ 新增「泳衣清洗 SOP」" },
+        { keyword: "泳衣保養", intent: "資訊型", ai_prompt: "泳衣怎麼保養穿比較久？", priority: "高", feasibility: "中", feasibility_reason: "可結合材質寫差異化內容", content_action: "建立「分材質保養指南」" },
+        { keyword: "泳衣氯水", intent: "問答型", ai_prompt: "游泳池氯水會傷泳衣嗎？", priority: "中", feasibility: "中", feasibility_reason: "專業型內容", content_action: "FAQ 新增氯水防護段落" },
+        { keyword: "泳衣收納", intent: "資訊型", ai_prompt: "泳衣怎麼收納不變形？", priority: "中", feasibility: "中", feasibility_reason: "實用型", content_action: "FAQ 新增收納晾曬指南" },
+        { keyword: "泳衣壽命", intent: "問答型", ai_prompt: "泳衣大概穿多久要換？", priority: "中", feasibility: "中", feasibility_reason: "可帶入材質耐用度差異", content_action: "FAQ 新增壽命判斷指南" },
+        { keyword: "泳衣發霉", intent: "問答型", ai_prompt: "泳衣發霉了還能穿嗎？", priority: "低", feasibility: "中", feasibility_reason: "實用問答", content_action: "FAQ 新增發霉處理方式" },
+      ],
+    },
+    // ═══ 主題 8 ═══
+    { theme: "印花花色與風格", rationale: "印花商品 284 件，7 種花色分類完整。撞色滾邊 61 件也是特色。但缺乏搭配建議與趨勢型內容。", priority: "中", coverage: "適中",
+      extensions: [
+        { keyword: "泳裝印花", intent: "資訊型", ai_prompt: "今年流行什麼泳裝花色？", priority: "中", feasibility: "高", feasibility_reason: "7 種印花分類完整", content_action: "建立「印花花色圖鑑」" },
+        { keyword: "泳裝趨勢", intent: "資訊型", ai_prompt: "2026 泳裝流行趨勢？", priority: "高", feasibility: "低", feasibility_reason: "需持續更新", content_action: "每季「泳裝趨勢報告」部落格" },
+        { keyword: "撞色泳衣", intent: "資訊型", ai_prompt: "撞色泳衣怎麼搭好看？", priority: "中", feasibility: "高", feasibility_reason: "滾邊撞色 61 件", content_action: "滾邊分類頁加入搭配靈感" },
+        { keyword: "素色泳裝", intent: "交易型", ai_prompt: "素色泳裝適合什麼場合？", priority: "中", feasibility: "高", feasibility_reason: "素色 32 件 + 經典分類頁", content_action: "素色分類頁強化質感與百搭訴求" },
+        { keyword: "花紋泳衣", intent: "資訊型", ai_prompt: "花紋泳衣怎麼挑不踩雷？", priority: "中", feasibility: "高", feasibility_reason: "印花 284 件", content_action: "在印花分類頁加入膚色×花紋搭配建議" },
+        { keyword: "碎花比基尼", intent: "交易型", ai_prompt: "碎花比基尼適合什麼膚色？", priority: "低", feasibility: "低", feasibility_reason: "站內僅 4 件", content_action: "在印花圖鑑帶到即可" },
+      ],
+    },
+    // ═══ 主題 9 ═══
+    { theme: "客製化與訂製泳裝", rationale: "站內有完整訂製服務（上身/下身/連身分開訂製），4 個訂製分類頁。這是高價值差異化服務，幾乎無競品在做 GEO。", priority: "中", coverage: "適中",
+      extensions: [
+        { keyword: "客製化泳裝", intent: "交易型", ai_prompt: "可以客製化泳裝嗎？", priority: "高", feasibility: "極高", feasibility_reason: "已有完整訂製分類頁與流程", content_action: "擴充訂製頁面——加入流程圖/時間/價格說明" },
+        { keyword: "訂製比基尼", intent: "交易型", ai_prompt: "哪裡可以訂做比基尼？", priority: "高", feasibility: "極高", feasibility_reason: "上身/下身/連身分開訂製", content_action: "建立「訂製泳裝完全攻略」" },
+        { keyword: "泳衣訂做", intent: "交易型", ai_prompt: "泳衣可以量身訂做嗎？", priority: "中", feasibility: "極高", feasibility_reason: "站內服務完整", content_action: "FAQ 新增訂製常見問題" },
+        { keyword: "限定色泳裝", intent: "交易型", ai_prompt: "有沒有限定色的泳裝？", priority: "中", feasibility: "高", feasibility_reason: "有「訂製限定色」分類頁", content_action: "限定色頁面加入季節限定感" },
+      ],
+    },
+    // ═══ 主題 10 ═══
+    { theme: "防曬與水上活動", rationale: "UV 防曬系列 28 件（長袖+水母褲），SPX_MM 衝浪連身系列完整。但缺乏場景導購與防曬科普。", priority: "中", coverage: "待加強",
+      extensions: [
+        { keyword: "防曬泳衣", intent: "比較型", ai_prompt: "防曬泳衣真的有用嗎？", priority: "中", feasibility: "高", feasibility_reason: "UV 防曬系列 28 件", content_action: "防曬分類加入 UPF 科普" },
+        { keyword: "水母衣", intent: "資訊型", ai_prompt: "水母衣是什麼？跟防曬衣一樣嗎？", priority: "中", feasibility: "高", feasibility_reason: "有 CELA 防曬罩衫 + 水母褲", content_action: "建立「水母衣選購指南」" },
+        { keyword: "衝浪泳裝", intent: "交易型", ai_prompt: "衝浪適合穿什麼泳裝？", priority: "中", feasibility: "高", feasibility_reason: "SPX_MM 衝浪連身系列", content_action: "擴充 SPX_MM 分類頁" },
+        { keyword: "浮潛泳衣", intent: "問答型", ai_prompt: "浮潛要穿什麼泳衣？", priority: "中", feasibility: "中", feasibility_reason: "有連身+防曬可推薦", content_action: "建立「水上活動對照表」" },
+        { keyword: "游泳泳衣", intent: "比較型", ai_prompt: "游泳池運動要穿什麼泳衣？", priority: "低", feasibility: "中", feasibility_reason: "ARE 訓練泳裝", content_action: "ARE 分類頁強化訓練定位" },
+        { keyword: "水母褲", intent: "交易型", ai_prompt: "水母褲怎麼挑？要買合身還是寬鬆？", priority: "中", feasibility: "高", feasibility_reason: "有合身版水母褲分類", content_action: "水母褲分類頁加入選購建議" },
+      ],
+    },
+    // ═══ 主題 11 ═══
+    { theme: "男性泳褲", rationale: "站內有男泳褲分類，但幾乎沒被推廣。男性泳裝市場搜尋量穩定且競爭較低。", priority: "低", coverage: "待加強",
+      extensions: [
+        { keyword: "男泳褲", intent: "交易型", ai_prompt: "好看的男泳褲推薦？", priority: "中", feasibility: "中", feasibility_reason: "有男泳褲分類但商品量較少", content_action: "擴充男泳褲分類頁描述" },
+        { keyword: "男泳褲推薦", intent: "比較型", ai_prompt: "男生泳褲怎麼選？", priority: "中", feasibility: "中", feasibility_reason: "同上", content_action: "建立「男泳褲選購指南」" },
+        { keyword: "三角泳褲 男", intent: "交易型", ai_prompt: "男生三角泳褲適合什麼場合？", priority: "低", feasibility: "中", feasibility_reason: "Saxon 系列", content_action: "在男泳褲頁加入場合建議" },
+        { keyword: "情侶泳裝", intent: "交易型", ai_prompt: "有沒有情侶一起穿的泳裝？", priority: "中", feasibility: "中", feasibility_reason: "可搭配推薦男女同色系", content_action: "建立「情侶泳裝搭配組合」頁面" },
+      ],
+    },
+    // ═══ 主題 12 ═══
+    { theme: "泳裝配件與周邊", rationale: "站內有髮飾、防曬系列、泳裙等配件線，但缺乏整合型的配件導購內容。", priority: "低", coverage: "待加強",
+      extensions: [
+        { keyword: "泳裝配件", intent: "資訊型", ai_prompt: "泳裝搭配什麼配件好看？", priority: "中", feasibility: "高", feasibility_reason: "有髮飾/泳裙/罩衫完整配件線", content_action: "建立「泳裝配件搭配指南」" },
+        { keyword: "泳裙", intent: "交易型", ai_prompt: "泳裙有什麼作用？怎麼搭？", priority: "中", feasibility: "高", feasibility_reason: "Aura 抽皺泳裙系列", content_action: "Aura 分類頁加入功能說明" },
+        { keyword: "比基尼罩衫", intent: "交易型", ai_prompt: "比基尼罩衫怎麼選？", priority: "中", feasibility: "中", feasibility_reason: "CELA 防曬罩衫", content_action: "罩衫相關頁加入搭配示範" },
+        { keyword: "泳帽 髮飾", intent: "交易型", ai_prompt: "游泳需要什麼髮飾？", priority: "低", feasibility: "中", feasibility_reason: "有 muii 時尚髮飾分類", content_action: "髮飾分類頁補充使用場景" },
+      ],
+    },
+  ],
+  strategy_notes: "muiiswim 的 GEO 戰略優勢是「材質差異化」——羅紋/絲光/絨布共 475 件商品，市場上幾乎無品牌做材質科普。加上丁字褲（293件）和訂製服務等獨特優勢，有大量「只有 muiiswim 能寫出來」的內容機會。\n\n🥇 第一波（2 週內，高可行 + 高優先）：\n　• 材質五大比較表（羅紋/絲光/絨布/泡泡紗/丹寧）\n　• 身型×版型推薦矩陣（擴充版型指南頁）\n　• 丁字 vs 挖臀 vs 包臀差異比較\n　• 泳衣清洗 & 保養 FAQ\n\n🥈 第二波（1 個月內）：\n　• 比基尼款式完全指南\n　• 連身泳衣推薦專題\n　• 訂製泳裝完全攻略\n　• 泳褲版型圖鑑\n\n🥉 第三波（持續經營）：\n　• 海邊穿搭系列（搭配配件線）\n　• 水上活動對照表\n　• 季度趨勢報告\n　• 情侶泳裝搭配\n\n⚙ 技術面同步：補齊 44,393 張圖片 alt text、建立 llms.txt、全內容頁加發布日期。",
+};
+
+function cp(t) {
+  try { const e = document.createElement("textarea"); e.value = t; e.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(e); e.select(); document.execCommand("copy"); document.body.removeChild(e); return true; } catch { return false; }
+}
+const ic = (i) => { if (!i) return C.blue; if (i.includes("交易")) return C.orange; if (i.includes("比較")) return C.pink; if (i.includes("問答")) return C.cyan; return C.blue; };
+
+function dlBlob(c, fn, mime) {
+  try { const b = new Blob([c], { type: mime }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); document.body.removeChild(a); }, 200); return true; } catch { return false; }
+}
+
+// ═══ HTML Export ═══
+function exportHTML(d) {
+  const now = new Date().toLocaleString("zh-TW");
+  const fc = f => FCOLOR[f] || "#999";
+  let h = `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>awoo GEO 報告 — ${d.brand}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans TC',sans-serif;background:#FDFDFD;color:#1A1A2E;padding:24px;max-width:900px;margin:0 auto;font-size:13px;line-height:1.6}
+.hdr{background:#1A1A2E;color:#fff;padding:28px 24px;margin-bottom:20px}.hdr h1{font-size:22px}.hdr p{opacity:.7;font-size:12px;margin-top:6px}
+.card{border:3px solid #1A1A2E;padding:18px;margin-bottom:18px;background:#fff;page-break-inside:avoid}
+.card-t{font-weight:900;font-size:15px;border-bottom:3px solid #00E5FF;padding-bottom:6px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left;vertical-align:top}th{background:#1A1A2E;color:#fff;font-weight:900}
+.rev{background:#E8F5E9;color:#2E7D32;padding:1px 5px;border-radius:8px;font-size:9px;font-weight:900}.new{background:#FFF8E1;color:#F57F17;padding:1px 5px;border-radius:8px;font-size:9px;font-weight:900}
+.feas{padding:1px 5px;border-radius:8px;font-size:9px;font-weight:900;color:#fff}
+.trust{background:#F5F5FF;border:2px solid #E0E0FF;padding:12px;margin-bottom:18px;font-size:12px}
+@media print{body{padding:10px;font-size:11px}table{font-size:9px}.card{break-inside:avoid}}</style></head><body>
+<div class="hdr"><div style="font-size:11px;color:#00E5FF;font-weight:900;letter-spacing:2px">awoo GEO KEYWORD REPORT</div>
+<h1>🌾 ${d.brand} 關鍵字拓展報告</h1>
+<p>${d.scan_date} ｜ ${d.pages} 頁掃描 + ${DNA.products} 件商品 DNA 萃取 ｜ ${now}</p></div>`;
+
+  // Trust badge
+  h += `<div class="trust">📋 <b>資料參考依據</b>：本報告關鍵字策略參考 awoo 阿物科技跨 <b>${TRUST.industries.length} 大產業</b>、累計 <b>${TRUST.total} 份</b>關鍵字研究資料庫，涵蓋`;
+  h += TRUST.industries.slice(0, 8).map(([n,c]) => n + `(${c}份)`).join("、");
+  h += `等產業。</div>`;
+
+  // DNA
+  h += `<div class="card"><div class="card-t">🧬 內容 DNA</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+<div><b>材質</b>：羅紋 ${DNA.materials["羅紋"]} ｜ 絲光 ${DNA.materials["絲光"]} ｜ 絨布 ${DNA.materials["絨布"]} ｜ 丹寧 ${DNA.materials["丹寧"]} ｜ 泡泡紗 ${DNA.materials["泡泡紗"]}</div>
+<div><b>版型</b>：丁字 ${DNA.styles["丁字"]} ｜ 三角 ${DNA.styles["三角"]} ｜ 連身 ${DNA.styles["連身"]} ｜ 挖臀 ${DNA.styles["挖臀"]} ｜ 馬甲 ${DNA.styles["馬甲"]} ｜ 高腰 ${DNA.styles["高腰"]}</div>
+<div><b>功能</b>：美胸 ${DNA.body["美胸"]} ｜ 集中 ${DNA.body["集中"]} ｜ 包覆 ${DNA.body["包覆"]} ｜ 顯瘦 ${DNA.body["顯瘦"]}</div>
+<div><b>價格</b>：NT$${DNA.price.min}–${DNA.price.max}（中位 NT$${DNA.price.median}）</div></div></div>`;
+
+  // Brand
+  h += `<div class="card"><div class="card-t">📊 品牌分析</div><p>🏷 ${d.brand_summary}</p><p style="margin-top:6px">📈 ${d.content_analysis}</p></div>`;
+
+  const totalKW = d.geo_themes.reduce((s,th) => s + th.extensions.length, 0);
+
+  // Themes
+  d.geo_themes.forEach((th, ti) => {
+    h += `<div class="card" style="padding:0"><div style="padding:12px 16px;font-weight:900;font-size:14px;border-bottom:2px solid #1A1A2E;background:${th.priority==='高'?'#FFF0F0':th.priority==='中'?'#F0F8FF':'#F8F8F8'}">🔑 主題 ${ti+1}：${th.theme} <span style="font-size:10px;background:${th.priority==='高'?'#FF3B3B':'#4D96FF'};color:#fff;padding:2px 6px;border-radius:999px">${th.priority}</span></div>`;
+    h += `<div style="padding:14px"><p style="color:#555;margin-bottom:10px;padding:6px 8px;background:#FAFAFA;border-left:3px solid #4D96FF;font-size:12px">${th.rationale}</p>`;
+    h += `<table><tr><th>#</th><th>關鍵字</th><th>意圖</th><th>優先</th><th>來源</th><th>可行性</th><th>分析依據</th><th>內容行動建議</th></tr>`;
+    th.extensions.forEach((ext, i) => {
+      const rev = isReviewed(ext.keyword);
+      h += `<tr><td>${i+1}</td><td style="font-weight:900">${ext.keyword}</td><td>${ext.intent}</td><td style="color:${ext.priority==='高'?'#FF3B3B':'#4D96FF'};font-weight:900">${ext.priority}</td>`;
+      h += `<td>${rev?'<span class="rev">已審</span>':'<span class="new">新建議</span>'}</td>`;
+      h += `<td><span class="feas" style="background:${fc(ext.feasibility)}">${ext.feasibility}</span></td>`;
+      h += `<td style="font-size:10px">${ext.feasibility_reason}</td><td style="font-size:10px">${ext.content_action}</td></tr>`;
+    });
+    h += `</table></div></div>`;
+  });
+
+  h += `<div class="card" style="background:#FFF3E0"><div style="font-weight:900;font-size:15px;margin-bottom:8px">🧭 策略建議與執行排程</div><div style="white-space:pre-line;font-size:13px;line-height:1.9">${d.strategy_notes}</div></div>`;
+  h += `<div style="text-align:center;font-size:10px;color:#999;margin-top:24px;padding-top:12px;border-top:2px solid #eee">awoo GEO Report v5 ｜ ${d.geo_themes.length} 主題 ${totalKW} 組關鍵字 ｜ ${now}</div></body></html>`;
+  return h;
+}
+
+function exportCSV(d) {
+  const esc = v => '"' + String(v||"").replace(/"/g,'""') + '"';
+  let rows = ["主題,主題優先度,關鍵字,搜尋意圖,優先度,來源,可行性,分析依據,內容行動建議,AI Prompt"];
+  d.geo_themes.forEach(th => {
+    th.extensions.forEach(ext => {
+      rows.push([esc(th.theme),esc(th.priority),esc(ext.keyword),esc(ext.intent),esc(ext.priority),
+        esc(isReviewed(ext.keyword)?"參考已審":"新建議"),esc(ext.feasibility),
+        esc(ext.feasibility_reason),esc(ext.content_action),esc(ext.ai_prompt||"")].join(","));
+    });
+  });
+  return "\uFEFF" + rows.join("\n");
+}
+
+function App() {
+  const [tab, setTab] = useState("report");
+  const [copied, setCopied] = useState("");
+  const [expanded, setExpanded] = useState({});
+
+  const d = DATA;
+  const bc = [C.red, C.blue, C.green, C.orange, C.pink, C.purple, C.cyan];
+  const toggle = (i) => setExpanded(p => ({ ...p, [i]: p[i] === false ? undefined : false }));
+  const copyKW = (kw) => { if (cp(kw)) { setCopied(kw); setTimeout(() => setCopied(""), 1500); } };
+
+  const totalKW = d.geo_themes.reduce((s, th) => s + th.extensions.length, 0);
+  const highP = d.geo_themes.reduce((s, th) => s + th.extensions.filter(e => e.priority === "高").length, 0);
+  const reviewedCount = d.geo_themes.reduce((s, th) => s + th.extensions.filter(e => isReviewed(e.keyword)).length, 0);
+  const highFeas = d.geo_themes.reduce((s, th) => s + th.extensions.filter(e => e.feasibility === "極高" || e.feasibility === "高").length, 0);
+
+  return (
+    <div style={{ maxWidth: 760, margin: "0 auto", padding: "20px", fontFamily: "'Noto Sans TC', sans-serif", background: "#FDFDFD" }}>
+      {/* Header */}
+      <div style={{ background: C.black, color: C.white, padding: "24px", marginBottom: "4px", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: 0, right: 0, width: "140px", height: "100%", background: "linear-gradient(135deg, " + C.cyan + "33, " + C.blue + "33)" }} />
+        <div style={{ fontSize: "11px", color: C.cyan, fontWeight: 900, letterSpacing: "2px" }}>awoo GEO KEYWORD REPORT</div>
+        <h1 style={{ margin: "4px 0 0", fontSize: "22px", fontWeight: 900 }}>🌾 {d.brand} 關鍵字拓展報告</h1>
+        <p style={{ margin: "6px 0 0", opacity: 0.7, fontSize: "12px" }}>{d.pages.toLocaleString()} 頁掃描 + {DNA.products} 件商品 DNA 萃取 ｜ {d.geo_themes.length} 主題 {totalKW} 組關鍵字</p>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ display: "flex", marginBottom: "16px", border: "4px solid " + C.black, borderTop: "none" }}>
+        {[{ id: "report", label: "📊 報告 + 可行性" }, { id: "dna", label: "🧬 內容 DNA" }].map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            style={{ flex: 1, padding: "11px", border: "none", cursor: "pointer", background: tab === t.id ? C.cyan : C.white, color: tab === t.id ? C.black : "#666", fontWeight: 900, fontSize: "14px", fontFamily: "inherit", borderRight: t.id === "report" ? "2px solid " + C.black : "none" }}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ════ REPORT ════ */}
+      {tab === "report" && (<>
+        {/* Trust Badge */}
+        <div style={{ background: "#F5F5FF", border: "2px solid #E0E0FF", padding: "12px 16px", marginBottom: "16px", fontSize: "12px", lineHeight: 1.8, borderRadius: "4px" }}>
+          📋 <b>資料參考依據</b>：本報告關鍵字策略參考 awoo 阿物科技跨 <b>{TRUST.industries.length} 大產業</b>、累計 <b>{TRUST.total} 份</b>關鍵字研究資料庫，涵蓋{TRUST.industries.slice(0, 8).map(([n,c]) => `${n}(${c}份)`).join("、")}等產業。
+        </div>
+
+        {/* Stats */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: "6px", marginBottom: "16px" }}>
+          {[
+            { n: d.geo_themes.length, l: "主題", c: C.blue },
+            { n: totalKW, l: "關鍵字", c: C.green },
+            { n: highP, l: "高優先", c: C.red },
+            { n: highFeas, l: "高可行", c: "#00C853" },
+            { n: totalKW - reviewedCount, l: "新建議", c: "#F57F17" },
+          ].map((s, i) => (
+            <div key={i} style={{ background: C.white, border: "3px solid " + C.black, padding: "10px", textAlign: "center", boxShadow: "3px 3px 0 " + C.black }}>
+              <div style={{ fontSize: "20px", fontWeight: 900, color: s.c }}>{s.n}</div>
+              <div style={{ fontSize: "10px", fontWeight: 800, color: "#666" }}>{s.l}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Brand */}
+        <div style={{ background: C.white, border: "4px solid " + C.black, padding: "16px", marginBottom: "14px", boxShadow: "5px 5px 0 " + C.black }}>
+          <div style={{ fontWeight: 900, fontSize: "15px", marginBottom: "10px", borderBottom: "3px solid " + C.cyan, paddingBottom: "6px" }}>📊 品牌分析</div>
+          <div style={{ padding: "8px 12px", background: "#E0F7FA", marginBottom: "6px", fontSize: "13px", lineHeight: 1.8, borderLeft: "4px solid " + C.cyan }}>{d.brand_summary}</div>
+          <div style={{ padding: "8px 12px", background: "#FFF8E1", fontSize: "12px", lineHeight: 1.8, borderLeft: "4px solid " + C.yellow }}>{d.content_analysis}</div>
+        </div>
+
+        {/* Legend */}
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "12px", padding: "6px 10px", background: "#f8f8f8", border: "2px solid #ddd", fontSize: "10px", fontWeight: 800, alignItems: "center" }}>
+          {[{ l: "資訊", c: C.blue }, { l: "比較", c: C.pink }, { l: "交易", c: C.orange }, { l: "問答", c: C.cyan }].map((x, i) => (
+            <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: "2px" }}><span style={{ width: "6px", height: "6px", borderRadius: "50%", background: x.c, border: "1px solid " + C.black }} />{x.l}</span>
+          ))}
+          <span style={{ color: C.red }}>★高優先</span>
+          <span style={{ background: "#E8F5E9", padding: "1px 5px", borderRadius: "8px" }}>已審</span>
+          <span style={{ background: "#FFF8E1", padding: "1px 5px", borderRadius: "8px" }}>新建議</span>
+          <span>🟢高/極高可行</span><span>🟡中可行</span><span>🔴需新建</span>
+        </div>
+
+        {/* Themes */}
+        {d.geo_themes.map((th, ti) => (
+          <div key={ti} style={{ background: C.white, border: "4px solid " + C.black, marginBottom: "14px", boxShadow: "3px 3px 0 " + C.black }}>
+            <div onClick={() => toggle(ti)} style={{
+              padding: "12px 14px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px",
+              borderBottom: expanded[ti] !== false ? "3px solid " + C.black : "none",
+              background: th.priority === "高" ? "#FFF0F0" : th.priority === "中" ? "#F0F8FF" : "#F8F8F8",
+            }}>
+              <span style={{ fontSize: "16px" }}>🔑</span>
+              <div style={{ flex: 1 }}>
+                <span style={{ fontWeight: 900, fontSize: "14px" }}>主題 {ti + 1}：{th.theme}</span>
+                <span style={{ marginLeft: "6px", fontSize: "10px", background: th.priority === "高" ? C.red : th.priority === "中" ? C.blue : "#999", color: C.white, padding: "2px 6px", borderRadius: "999px", fontWeight: 900 }}>{th.priority}</span>
+              </div>
+              <span style={{ fontSize: "10px", color: "#999", fontWeight: 900 }}>{th.extensions.length} 字 {expanded[ti] === false ? "▼" : "▲"}</span>
+            </div>
+            {expanded[ti] !== false && (
+              <div style={{ padding: "12px 14px" }}>
+                <div style={{ fontSize: "12px", color: "#555", marginBottom: "10px", lineHeight: 1.7, padding: "6px 10px", background: "#FAFAFA", borderLeft: "3px solid " + C.blue }}>{th.rationale}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginBottom: "10px" }}>
+                  {th.extensions.map((ext, ei) => {
+                    const rev = isReviewed(ext.keyword);
+                    return (
+                      <div key={ei} onClick={() => copyKW(ext.keyword)} title="點擊複製"
+                        style={{ padding: "4px 9px", border: "2px solid " + C.black, cursor: "pointer", background: C.white, borderRadius: "999px", display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "12px", fontWeight: 800, boxShadow: ext.priority === "高" ? "2px 2px 0 " + C.red : "1px 1px 0 " + C.black }}>
+                        <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: ic(ext.intent), border: "1px solid " + C.black }} />
+                        {ext.keyword}
+                        {ext.priority === "高" && <span style={{ color: C.red }}>★</span>}
+                        <span style={{ background: FCOLOR[ext.feasibility], color: "#fff", padding: "0 3px", borderRadius: "3px", fontSize: "8px", fontWeight: 900 }}>{ext.feasibility}</span>
+                        <span style={{ background: rev ? "#E8F5E9" : "#FFF8E1", color: rev ? "#2E7D32" : "#F57F17", padding: "0 3px", borderRadius: "5px", fontSize: "8px", fontWeight: 900 }}>{rev ? "已審" : "新"}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
+                    <thead><tr style={{ background: C.black, color: C.white }}>
+                      <th style={{ padding: "5px 6px", border: "1px solid " + C.black }}>關鍵字</th>
+                      <th style={{ padding: "5px 6px", border: "1px solid " + C.black, width: "42px" }}>可行性</th>
+                      <th style={{ padding: "5px 6px", border: "1px solid " + C.black }}>分析依據</th>
+                      <th style={{ padding: "5px 6px", border: "1px solid " + C.black }}>📝 內容行動建議</th>
+                    </tr></thead>
+                    <tbody>{th.extensions.map((ext, i) => (
+                      <tr key={i} style={{ background: i % 2 ? "#FAFAFA" : "#fff" }}>
+                        <td style={{ padding: "5px 6px", border: "1px solid #ddd", fontWeight: 900, whiteSpace: "nowrap" }}>{ext.keyword}</td>
+                        <td style={{ padding: "5px 6px", border: "1px solid #ddd", textAlign: "center" }}>
+                          <span style={{ background: FCOLOR[ext.feasibility], color: "#fff", padding: "1px 5px", borderRadius: "6px", fontSize: "9px", fontWeight: 900 }}>{FICON[ext.feasibility]} {ext.feasibility}</span>
+                        </td>
+                        <td style={{ padding: "5px 6px", border: "1px solid #ddd", color: "#555", lineHeight: 1.4, fontSize: "10px" }}>{ext.feasibility_reason}</td>
+                        <td style={{ padding: "5px 6px", border: "1px solid #ddd", lineHeight: 1.4, fontSize: "10px" }}>{ext.content_action}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+                {th.extensions.some(e => e.ai_prompt) && (
+                  <div style={{ background: "#F5F5FF", padding: "8px 12px", fontSize: "11px", lineHeight: 1.5, border: "2px solid #E0E0FF", borderRadius: "4px", marginTop: "8px" }}>
+                    <div style={{ fontWeight: 900, marginBottom: "4px", color: C.blue }}>🤖 AI Prompt：</div>
+                    {th.extensions.filter(e => e.ai_prompt).map((ext, i) => (
+                      <div key={i} style={{ marginBottom: "2px" }}><b>{ext.keyword}</b> → {ext.ai_prompt}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+
+        {/* Strategy */}
+        <div style={{ background: "#FFF3E0", border: "4px solid " + C.black, padding: "16px", marginBottom: "16px", boxShadow: "4px 4px 0 " + C.orange }}>
+          <div style={{ fontWeight: 900, fontSize: "15px", marginBottom: "8px" }}>🧭 策略建議與執行排程</div>
+          <div style={{ fontSize: "13px", lineHeight: 2, whiteSpace: "pre-line" }}>{d.strategy_notes}</div>
+        </div>
+
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <button onClick={() => { dlBlob(exportHTML(d), d.brand + "_GEO_v5_" + new Date().toISOString().slice(0,10) + ".html", "text/html;charset=utf-8"); }} style={{ flex: 1, padding: "12px", background: C.red, color: C.white, border: "3px solid " + C.black, fontSize: "13px", fontWeight: 900, cursor: "pointer" }}>📄 匯出 HTML</button>
+          <button onClick={() => { dlBlob(exportCSV(d), d.brand + "_GEO_v5_" + new Date().toISOString().slice(0,10) + ".csv", "text/csv;charset=utf-8"); }} style={{ flex: 1, padding: "12px", background: C.green, color: C.white, border: "3px solid " + C.black, fontSize: "13px", fontWeight: 900, cursor: "pointer" }}>📊 匯出試算表</button>
+          <button onClick={() => { const all = d.geo_themes.flatMap(th => th.extensions.map(e => e.keyword)).join("\n"); if(cp(all)){setCopied("全部關鍵字");setTimeout(()=>setCopied(""),1500);} }} style={{ flex: 1, padding: "12px", background: C.purple, color: C.white, border: "3px solid " + C.black, fontSize: "13px", fontWeight: 900, cursor: "pointer" }}>📋 複製關鍵字</button>
+        </div>
+      </>)}
+
+      {/* ════ DNA ════ */}
+      {tab === "dna" && (
+        <div style={{ background: C.white, border: "4px solid " + C.black, padding: "18px", boxShadow: "6px 6px 0 " + C.cyan }}>
+          <div style={{ fontWeight: 900, fontSize: "16px", marginBottom: "14px", borderBottom: "3px solid " + C.cyan, paddingBottom: "8px" }}>🧬 內容 DNA — {DNA.products} 件商品萃取</div>
+
+          {[
+            { title: "材質分布", data: DNA.materials, base: DNA.products },
+            { title: "版型分布（前 10）", data: Object.fromEntries(Object.entries(DNA.styles).sort((a,b) => b[1]-a[1]).slice(0,10)), base: DNA.products },
+            { title: "功能訴求", data: DNA.body, base: DNA.products },
+          ].map((section, si) => (
+            <div key={si}>
+              <div style={{ fontWeight: 900, fontSize: "13px", marginBottom: "6px", marginTop: si ? "16px" : "0" }}>{section.title}</div>
+              {Object.entries(section.data).sort((a,b) => b[1]-a[1]).map(([k, v], i) => {
+                const pct = Math.round(v / section.base * 100);
+                return (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "3px" }}>
+                    <div style={{ width: "55px", fontWeight: 800, fontSize: "12px" }}>{k}</div>
+                    <div style={{ flex: 1, background: C.grey, height: "18px", border: "2px solid " + C.black, overflow: "hidden" }}>
+                      <div style={{ width: Math.min(pct, 100) + "%", height: "100%", background: bc[i % 7] }} />
+                    </div>
+                    <div style={{ width: "65px", fontSize: "10px", fontWeight: 900, textAlign: "right" }}>{v} 件（{pct}%）</div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+
+          <div style={{ marginTop: "16px", padding: "10px", background: "#FFF3E0", border: "2px solid " + C.orange, fontSize: "12px", lineHeight: 1.8 }}>
+            <b>🎯 關鍵洞察：</b><br/>
+            • 材質差異化是最大武器：羅紋+絲光+絨布共 475 件（佔 50%），無競品科普<br/>
+            • 丁字褲 293 件為最大品類，但零篇選購教育內容<br/>
+            • 美胸集中 374 件是最強功能訴求，身型指南可大量連結商品<br/>
+            • 訂製服務（上/下/連身分開訂）幾乎無競品做 GEO<br/>
+            • 印花 284 件、7 種花色分類，適合做花色風格圖鑑
+          </div>
+        </div>
+      )}
+
+      {copied && (
+        <div style={{ position: "fixed", top: "20px", right: "20px", background: C.green, color: C.white, padding: "10px 18px", border: "3px solid " + C.black, fontWeight: 900, zIndex: 999, boxShadow: "4px 4px 0 " + C.black, fontSize: "14px" }}>✅ 已複製「{copied}」</div>
+      )}
+
+      <div style={{ marginTop: "20px", textAlign: "center", fontSize: "10px", color: "#999" }}>awoo GEO Keyword Report v5 ｜ {d.geo_themes.length} 主題 {totalKW} 組關鍵字 ｜ 含內容 DNA + 可行性 + 行動建議</div>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
